@@ -12,14 +12,15 @@ class OrderPaidMail extends Mailable implements ShouldQueue
 {
     public function __construct(public Order $order, public bool $forSeller = false)
     {
+        $this->locale($forSeller ? 'id' : ($order->locale ?: 'id'));
     }
 
     public function envelope(): Envelope
     {
         return new Envelope(
             subject: $this->forSeller
-                ? "Pesanan baru {$this->order->order_number} sudah dibayar"
-                : "Pembayaran berhasil - {$this->order->order_number}",
+                ? __('Pesanan baru :order sudah dibayar', ['order' => $this->order->order_number])
+                : __('Pembayaran berhasil - :order', ['order' => $this->order->order_number]),
         );
     }
 

@@ -1,7 +1,7 @@
 /**
  * before-after.js - Geser untuk membandingkan foto sebelum-sesudah.
  * Bekerja dengan mouse, sentuhan (ponsel), dan keyboard (panah kiri/kanan).
- * Posisi disimpan di CSS variable --pos; foto "sebelum" dipotong dengan clip-path.
+ * Posisi disimpan di CSS variable --pos; pratinjau preset terlihat di sisi kanan garis.
  */
 document.querySelectorAll('.js-compare').forEach((box) => {
   let position = 50;

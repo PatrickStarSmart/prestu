@@ -28,7 +28,7 @@ class AdminProductController extends Controller
 
     public function create()
     {
-        $product    = new Product(['is_active' => true, 'preset_count' => 1]);
+        $product    = new Product(['is_active' => true, 'is_new' => true, 'preset_count' => 1]);
         $categories = $this->categories();
 
         return view('admin.products.create', compact('product', 'categories'));
@@ -36,7 +36,7 @@ class AdminProductController extends Controller
 
     public function store(ProductRequest $request)
     {
-        $data = $this->productData($request);
+        $data = $this->productData($request, true);
 
         if ($request->hasFile('main_image')) {
             $data['image_url'] = $this->storeImage($request->file('main_image'), 'products');
@@ -100,33 +100,33 @@ class AdminProductController extends Controller
     /* ---------------- helper ---------------- */
 
     /** Data teks produk dari form (tanpa file), checkbox diubah menjadi boolean. */
-    private function productData(ProductRequest $request): array
+    private function productData(ProductRequest $request, bool $isCreating = false): array
     {
         $data = $request->safe()->except(['main_image', 'gallery', 'remove_images']);
 
         foreach (['is_active', 'is_featured', 'is_new'] as $flag) {
-            $data[$flag] = $request->boolean($flag);
+            $data[$flag] = $request->boolean($flag, $isCreating && in_array($flag, ['is_active', 'is_new'], true));
         }
 
         return $data;
     }
 
-    /** Simpan pasangan foto baru dari form ke tabel product_images. */
+    /** Simpan foto sumber untuk pratinjau sebelum-sesudah. */
     private function storeGallery(Product $product, Request $request): void
     {
         $order = (int) $product->images()->max('sort_order');
 
         foreach ((array) $request->file('gallery', []) as $index => $files) {
-            $before = $files['before'] ?? null;
-            $after  = $files['after'] ?? null;
+            $source = $files['source'] ?? null;
 
-            if (! $before || ! $after) {
+            if (! $source) {
                 continue;
             }
 
+            $sourceUrl = $this->storeImage($source, 'products/gallery');
             $product->images()->create([
-                'before_url' => $this->storeImage($before, 'products/gallery'),
-                'after_url'  => $this->storeImage($after, 'products/gallery'),
+                'before_url' => $sourceUrl,
+                'after_url'  => $sourceUrl,
                 'caption'    => $request->input("gallery.{$index}.caption"),
                 'sort_order' => ++$order,
             ]);

@@ -4,7 +4,7 @@ Toko preset foto berbasis Laravel 12 dengan katalog publik, checkout, pembayaran
 
 ## Persyaratan
 
-- PHP 8.2+
+- PHP 8.2+ with the ZIP extension enabled
 - Composer
 - Node.js dan npm
 - SQLite untuk pengembangan sederhana, atau MySQL/PostgreSQL
@@ -30,6 +30,8 @@ Toko preset foto berbasis Laravel 12 dengan katalog publik, checkout, pembayaran
    npm run build
    ```
 
+Seeder membuat paket preset XMP ZIP untuk produk contoh di `storage/app/private/presets`. Jalankan `php artisan db:seed --class=ProductSeeder` lagi jika perlu membangun ulang paket preset.
+
 Untuk menjalankan aplikasi saat pengembangan:
 
 ```powershell
@@ -38,7 +40,7 @@ composer run dev
 
 ## Konfigurasi penting
 
-- `PAYMENT_DRIVER=simulation` untuk demo lokal atau `midtrans` untuk gateway sungguhan.
+- `PAYMENT_DRIVER=simulation` untuk demo lokal atau `midtrans` untuk gateway sungguhan. Mode simulasi tidak menerima pembayaran; pola QR dan nomor rekening/dompet hanya contoh dan tidak boleh dipindai atau ditransfer.
 - Isi `MIDTRANS_SERVER_KEY`, `MIDTRANS_CLIENT_KEY`, dan `MIDTRANS_IS_PRODUCTION` saat menggunakan Midtrans.
 - Isi `ADMIN_EMAIL` dan `ADMIN_PASSWORD` sebelum menjalankan seeder agar akun admin dibuat.
 - `SHOP_DOWNLOAD_DAYS` mengatur masa berlaku unduhan.

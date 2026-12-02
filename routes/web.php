@@ -3,32 +3,49 @@
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminProductController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\LanguageController;
+use App\Http\Controllers\PaymentQrController;
 use App\Http\Controllers\PaymentNotificationController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| RUTE PUBLIK (pembeli, tanpa login)
+| RUTE PUBLIK (pembeli, tanpa login / guest checkout)
 |--------------------------------------------------------------------------
 */
+
+Route::post('/language', [LanguageController::class, 'update'])->name('language.update');
 
 // Katalog
 Route::get('/', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/preset/{id}', [CatalogController::class, 'show'])->whereNumber('id')->name('catalog.show');
 Route::get('/cara-beli', [CatalogController::class, 'info'])->name('catalog.info');
 
+// Keranjang Belanja
+Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::post('/cart/add/{product}', [CartController::class, 'add'])->whereNumber('product')->name('cart.add');
+Route::delete('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+
 // Checkout & pembayaran
-Route::get('/beli/{id}', [CheckoutController::class, 'create'])->whereNumber('id')->name('checkout.create');
-Route::post('/beli/{id}', [CheckoutController::class, 'store'])->whereNumber('id')->middleware('throttle:10,1')->name('checkout.store');
+Route::get('/beli', [CheckoutController::class, 'create'])->name('checkout.create');
+Route::get('/beli/{product}', [CartController::class, 'buyNow'])->whereNumber('product')->name('checkout.buy');
+Route::post('/beli', [CheckoutController::class, 'store'])->middleware('throttle:10,1')->name('checkout.store');
 Route::get('/pembayaran/{token}', [CheckoutController::class, 'pay'])->name('checkout.pay');
-Route::post('/pembayaran/{token}/simulasi', [CheckoutController::class, 'simulate'])->name('checkout.simulate');
+Route::get('/pembayaran/{token}/instruksi', [CheckoutController::class, 'instructions'])->name('checkout.instructions');
+Route::get('/pembayaran/{token}/qris', PaymentQrController::class)->name('checkout.qris');
+Route::post('/pembayaran/{token}/konfirmasi', [CheckoutController::class, 'simulate'])->name('checkout.simulate');
 Route::get('/pesanan/{token}', [CheckoutController::class, 'success'])->name('checkout.success');
 
-// Unduhan: URL bertanda tangan (signed) + dibatasi laju
+// Unduhan per item pesanan (dari email / halaman sukses)
+Route::get('/download/{order:order_number}/item/{item}', [DownloadController::class, 'downloadItem'])
+    ->name('download.item');
+
+// Unduhan lama (URL bertanda tangan + dibatasi laju)
 Route::get('/unduh/{token}', DownloadController::class)
     ->where('token', '[A-Za-z0-9]{40}')
     ->middleware(['signed', 'throttle:20,1'])

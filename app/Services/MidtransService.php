@@ -42,6 +42,22 @@ class MidtransService
             ? 'https://app.midtrans.com/snap/v1/transactions'
             : 'https://app.sandbox.midtrans.com/snap/v1/transactions';
 
+        $itemDetails = $order->items->map(fn ($item) => [
+            'id'       => (string) $item->product_id,
+            'price'    => (int) $item->price,
+            'quantity' => 1,
+            'name'     => Str::limit($item->product->name ?? $order->product_name, 45, ''),
+        ])->values()->all();
+
+        // Pesanan lama tanpa rincian item: pakai data produk utama agar Midtrans tetap menerima.
+        if (empty($itemDetails)) {
+            $itemDetails = [[
+                'id'       => (string) $order->product_id,
+                'price'    => (int) $order->amount,
+                'quantity' => 1,
+                'name'     => Str::limit($order->product_name, 45, ''),
+            ]];
+        }
         $response = Http::withBasicAuth($this->serverKey(), '')
             ->acceptJson()
             ->timeout(15)
@@ -51,12 +67,7 @@ class MidtransService
                     'order_id'     => $order->order_number,
                     'gross_amount' => (int) $order->amount,
                 ],
-                'item_details' => [[
-                    'id'       => (string) $order->product_id,
-                    'price'    => (int) $order->amount,
-                    'quantity' => 1,
-                    'name'     => Str::limit($order->product_name, 45, ''),
-                ]],
+                'item_details' => $itemDetails,
                 'customer_details' => [
                     'first_name' => $order->buyer_name,
                     'email'      => $order->buyer_email,

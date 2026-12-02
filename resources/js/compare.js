@@ -24,6 +24,7 @@
   const clearBtn = document.getElementById('compare-clear');
   const closeBtn = document.getElementById('compare-close');
   const tableEl = document.getElementById('compare-table');
+  const i18n = window.PresetStudioI18n;
 
   /* ---------- state ---------- */
 
@@ -84,6 +85,15 @@
     }
   }
 
+  function safeImageUrl(url) {
+    try {
+      const u = new URL(url, window.location.origin);
+      return u.origin === window.location.origin || u.protocol === 'https:' ? u.href : '#';
+    } catch (e) {
+      return '#';
+    }
+  }
+
   /* ---------- render bar + checkbox ---------- */
 
   function render() {
@@ -96,12 +106,12 @@
     bar.classList.toggle('hidden', selected.length === 0);
     document.body.classList.toggle('pb-24', selected.length > 0); // agar konten tidak tertutup bar
     openBtn.disabled = selected.length < MIN;
-    openBtn.title = selected.length < MIN ? `Pilih minimal ${MIN} preset` : '';
+    openBtn.title = selected.length < MIN ? i18n.minCompare : '';
 
     thumbsEl.replaceChildren(
       ...selected.map((p) =>
         h('img', {
-          src: safeUrl(p.image),
+          src: safeImageUrl(p.image),
           alt: '',
           class: 'w-9 h-9 rounded-full object-cover border-2 border-white bg-slate-200',
         })
@@ -132,9 +142,9 @@
         h('th', { scope: 'row', class: 'bg-slate-50 sticky left-0' }),
         ...selected.map((p) =>
           cell(
-            h('img', { src: safeUrl(p.image), alt: `Contoh hasil ${p.name}`, class: 'w-full aspect-[3/2] object-cover rounded-lg bg-slate-200 mb-2' }),
+            h('img', { src: safeImageUrl(p.image), alt: i18n.exampleResult.replace(':name', p.name), class: 'w-full aspect-[3/2] object-cover rounded-lg bg-slate-200 mb-2' }),
             h('a', { href: safeUrl(p.url), class: 'font-semibold hover:text-emerald-700 block', text: p.name }),
-            h('button', { type: 'button', class: 'text-xs text-red-600 hover:underline mt-1', 'data-remove': p.id, text: 'Hapus dari perbandingan' })
+            h('button', { type: 'button', class: 'text-xs text-red-600 hover:underline mt-1', 'data-remove': p.id, text: i18n.removeFromCompare })
           )
         )
       )
@@ -156,23 +166,23 @@
     };
 
     const cheapest = (p) => priceDiffers && Number(p.price_raw) === minPrice;
-    cheapest.label = 'Termurah';
+    cheapest.label = i18n.cheapest;
     const mostPresets = (p) => countDiffers && Number(p.preset_count) === maxCount;
-    mostPresets.label = 'Terbanyak';
+    mostPresets.label = i18n.mostPresets;
 
-    addRow('Harga', (p) => p.price, cheapest);
-    addRow('Gaya', (p) => p.category);
-    addRow('Jumlah preset', (p) => `${p.preset_count} preset`, mostPresets);
-    addRow('Aplikasi', (p) => p.apps);
-    addRow('Format file', (p) => p.format);
-    addRow('Ukuran file', (p) => p.size);
+    addRow(i18n.price, (p) => p.price, cheapest);
+    addRow(i18n.style, (p) => p.category);
+    addRow(i18n.presetCount, (p) => `${p.preset_count} ${i18n.preset}`, mostPresets);
+    addRow(i18n.apps, (p) => p.apps);
+    addRow(i18n.fileFormat, (p) => p.format);
+    addRow(i18n.fileSize, (p) => p.size);
 
     // Baris tombol beli
     rows.push(
       h('tr', { class: 'border-t' },
         h('th', { scope: 'row', class: 'bg-slate-50 sticky left-0' }),
         ...selected.map((p) =>
-          cell(h('a', { href: safeUrl(p.buy_url), class: 'block text-center bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg', text: 'Beli sekarang' }))
+          cell(h('a', { href: safeUrl(p.buy_url), class: 'block text-center bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg', text: i18n.buyNow }))
         )
       )
     );
@@ -207,7 +217,7 @@
       if (!isSelected(product.id)) {
         if (selected.length >= MAX) {
           box.checked = false;
-          notify(`Maksimal ${MAX} preset. Hapus salah satu dulu.`);
+          notify(i18n.maxCompare);
           return;
         }
         selected.push(product);

@@ -17,10 +17,10 @@ document.addEventListener('click', async (event) => {
   try {
     await navigator.clipboard.writeText(button.dataset.url);
     const oldText = button.textContent;
-    button.textContent = 'Link tersalin ✓';
+    button.textContent = window.PresetStudioI18n.linkCopied;
     setTimeout(() => (button.textContent = oldText), 2000);
   } catch (e) {
-    window.prompt('Salin link berikut:', button.dataset.url);
+    window.prompt(window.PresetStudioI18n.copyLinkPrompt, button.dataset.url);
   }
 });
 
@@ -35,6 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const grid = document.getElementById('product-grid');
   const counter = document.getElementById('result-count');
   const chips = document.querySelectorAll('.js-category');
+  const i18n = window.PresetStudioI18n;
 
   const ACTIVE = ['bg-emerald-600', 'text-white', 'border-emerald-600'];
   const IDLE = ['bg-white', 'text-slate-700', 'border-slate-300'];
@@ -65,7 +66,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
       grid.innerHTML = await response.text();
-      if (counter) counter.textContent = `${response.headers.get('X-Total') ?? ''} preset`.trim();
+      if (counter) {
+        const count = Number(response.headers.get('X-Total') ?? 0);
+        counter.textContent = `${count} ${count === 1 ? i18n.preset : i18n.presets}`;
+      }
       history.replaceState(null, '', query ? `?${query}` : form.action);
 
       // Beri tahu fitur lain (mis. compare.js) bahwa kartu baru telah dimuat.
@@ -73,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) {
       if (error.name === 'AbortError') return; // dibatalkan sengaja, bukan error
       grid.innerHTML =
-        '<p class="col-span-full text-center text-red-600 py-8">Gagal memuat preset. Periksa koneksi lalu coba lagi.</p>';
+        `<p class="col-span-full text-center text-red-600 py-8">${i18n.loadCatalogError}</p>`;
     } finally {
       grid.classList.remove('opacity-50');
       grid.removeAttribute('aria-busy');

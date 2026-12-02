@@ -76,13 +76,13 @@ class Product extends Model
         return 'Rp ' . number_format($this->price, 0, ',', '.');
     }
 
-    /** Foto sampul: image_url, foto "sesudah" pertama, lalu satu fallback tetap. */
+    /** Foto sampul: image_url, foto sumber pratinjau pertama, lalu satu fallback tetap. */
     public function getImageAttribute(): string
     {
-        $url = $this->image_url ?: optional($this->images->first())->after_url;
+        $url = $this->image_url ?: optional($this->images->first())->before_url;
 
         if (! $url) {
-            return 'https://picsum.photos/id/1018/600/400';
+            return asset('images/image-placeholder.svg');
         }
 
         return Str::startsWith($url, ['http://', 'https://']) ? $url : asset($url);
@@ -103,7 +103,7 @@ class Product extends Model
             'size'         => $this->file_size ?: '-',
             'image'        => $this->image,
             'url'          => route('catalog.show', $this->id),
-            'buy_url'      => route('checkout.create', $this->id),
+            'buy_url'      => route('checkout.buy', $this->id),
         ];
     }
 

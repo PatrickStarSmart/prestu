@@ -1,11 +1,32 @@
 /**
  * admin.js - Form produk admin:
- *  - tambah/hapus baris pasangan foto sebelum-sesudah
+ *  - tambah/hapus baris foto sumber untuk pratinjau preset
  *  - pratinjau foto utama sebelum diunggah
  *  - cek ukuran file di sisi klien (maks. 2 MB; pemeriksaan sebenarnya tetap di server)
  */
 document.addEventListener('DOMContentLoaded', () => {
   const MAX_BYTES = 2 * 1024 * 1024;
+
+  document.addEventListener('beforeinput', (event) => {
+    const input = event.target;
+    if (
+      !(input instanceof HTMLInputElement) ||
+      !input.matches('[data-integer-only]') ||
+      typeof event.inputType !== 'string' ||
+      !event.inputType.startsWith('insert') ||
+      typeof event.data !== 'string'
+    ) {
+      return;
+    }
+
+    if (/[^0-9]/.test(event.data)) event.preventDefault();
+  });
+
+  document.addEventListener('input', (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !input.matches('[data-integer-only]')) return;
+    if (/[^0-9]/.test(input.value)) input.value = '';
+  });
 
   /* ---- Baris galeri ---- */
   const list = document.getElementById('gallery-rows');

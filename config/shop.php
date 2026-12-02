@@ -35,28 +35,35 @@ return [
         'qris' => [
             'label' => 'QRIS',
             'steps' => [
-                'Kode QR akan muncul setelah Anda menekan tombol bayar.',
-                'Buka aplikasi mobile banking atau e-wallet apa pun yang mendukung QRIS.',
-                'Pilih menu Scan/Bayar, lalu pindai kode QR.',
-                'Periksa nominal, lalu konfirmasi pembayaran.',
+                'Pilih QRIS dari pilihan pembayaran yang tersedia pada payment gateway.',
+                'Pindai kode QR yang ditampilkan, periksa nominal, lalu konfirmasi pembayaran.',
             ],
         ],
         'virtual_account' => [
             'label' => 'Virtual Account (Transfer Bank)',
             'steps' => [
-                'Pilih bank (BCA, BNI, BRI, Mandiri, dll.) setelah menekan tombol bayar.',
-                'Salin nomor virtual account yang ditampilkan.',
-                'Buka mobile banking/ATM, pilih Transfer > Virtual Account, masukkan nomornya.',
-                'Pastikan nominal sesuai, lalu konfirmasi.',
+                'Pilih bank pada payment gateway dan salin nomor virtual account yang ditampilkan.',
+                'Transfer sesuai nominal yang tertera; status pesanan diperbarui setelah pembayaran terverifikasi.',
+            ],
+            'accounts' => [
+                'BCA'     => ['code' => '8808 0812 3456 7890', 'holder' => 'Preset Studio', 'logo' => 'images/pay/bca.svg'],
+                'BNI'     => ['code' => '8812 0812 3456 7890', 'holder' => 'Preset Studio', 'logo' => 'images/pay/bni.svg'],
+                'BRI'     => ['code' => '8881 0812 3456 7890', 'holder' => 'Preset Studio', 'logo' => 'images/pay/bri.svg'],
+                'Mandiri' => ['code' => '8950 8081 2345 6789', 'holder' => 'Preset Studio', 'logo' => 'images/pay/mandiri.svg'],
+                'Permata' => ['code' => '8528 0812 3456 7890', 'holder' => 'Preset Studio', 'logo' => 'images/pay/permata.svg'],
             ],
         ],
         'ewallet' => [
             'label' => 'Dompet Digital (GoPay, ShopeePay, DANA, dll.)',
             'steps' => [
-                'Pilih dompet digital setelah menekan tombol bayar.',
-                'Anda akan diarahkan ke aplikasi dompet digital tersebut.',
-                'Periksa nominal, lalu konfirmasi dengan PIN Anda.',
-                'Kembali ke website; halaman akan menampilkan tautan unduhan otomatis.',
+                'Pilih dompet digital pada payment gateway dan ikuti instruksi yang ditampilkan.',
+                'Periksa nominal dan konfirmasi pembayaran melalui aplikasi dompet digital.',
+            ],
+            'accounts' => [
+                'GoPay'     => ['code' => '0812-3456-7890', 'holder' => 'Preset Studio', 'logo' => 'images/pay/gopay.svg'],
+                'ShopeePay' => ['code' => '0812-3456-7890', 'holder' => 'Preset Studio', 'logo' => 'images/pay/shopeepay.svg'],
+                'DANA'      => ['code' => '0812-3456-7890', 'holder' => 'Preset Studio', 'logo' => 'images/pay/dana.svg'],
+                'OVO'       => ['code' => '0812-3456-7890', 'holder' => 'Preset Studio', 'logo' => 'images/pay/ovo.svg'],
             ],
         ],
     ],

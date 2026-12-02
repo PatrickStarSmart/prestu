@@ -1,21 +1,21 @@
 {{-- Panduan memasang preset (dipakai di halaman info, detail, dan pembayaran berhasil). --}}
 <div class="grid md:grid-cols-2 gap-4">
     <div>
-        <h3 class="font-semibold mb-2">Lightroom Mobile (file .DNG)</h3>
+        <h3 class="font-semibold mb-2">{{ __('Lightroom Mobile (file .XMP)') }}</h3>
         <ol class="list-decimal pl-5 space-y-1 text-sm">
-            <li>Ekstrak file ZIP preset di ponsel.</li>
-            <li>Buka Lightroom, ketuk ikon tambah foto, lalu impor semua file <strong>.dng</strong>.</li>
-            <li>Buka salah satu foto preset, ketuk menu <strong>⋮</strong> &gt; <strong>Buat Preset</strong>, beri nama.</li>
-            <li>Ulangi untuk tiap preset, lalu terapkan di foto Anda lewat tab <strong>Preset</strong>.</li>
+            <li>{{ __('Ekstrak file ZIP preset di ponsel.') }}</li>
+            <li>{{ __('Buka foto di Lightroom Mobile, lalu pilih panel') }} <strong>Preset</strong>.</li>
+            <li>{{ __('Ketuk menu') }} <strong>⋮</strong> {{ __('pada panel Preset, pilih') }} <strong>{{ __('Impor Preset') }}</strong>, {{ __('lalu pilih file') }} <strong>.xmp</strong>.</li>
+            <li>{{ __('Pilih preset yang diimpor untuk menerapkannya ke foto Anda.') }}</li>
         </ol>
     </div>
     <div>
-        <h3 class="font-semibold mb-2">Lightroom Desktop / Classic (file .XMP)</h3>
+        <h3 class="font-semibold mb-2">{{ __('Lightroom Desktop / Classic (file .XMP)') }}</h3>
         <ol class="list-decimal pl-5 space-y-1 text-sm">
-            <li>Ekstrak file ZIP preset di komputer.</li>
-            <li>Buka Lightroom, masuk ke modul <strong>Develop</strong>.</li>
-            <li>Pada panel Presets, klik <strong>+</strong> &gt; <strong>Import Presets</strong> (Classic: File &gt; Import Develop Profiles and Presets).</li>
-            <li>Pilih file <strong>.xmp</strong>, lalu klik Import. Preset siap dipakai.</li>
+            <li>{{ __('Ekstrak file ZIP preset di komputer.') }}</li>
+            <li>{{ __('Buka Lightroom, masuk ke modul') }} <strong>Develop</strong> (Lightroom Classic: <strong>Develop</strong>).</li>
+            <li>{{ __('Pada panel Presets, klik') }} <strong>+</strong> &gt; <strong>Import Presets</strong>.</li>
+            <li>{{ __('Pilih file') }} <strong>.xmp</strong> {{ __('yang ingin diimpor. Preset akan muncul di grup') }} <strong>Preset Studio</strong>.</li>
         </ol>
     </div>
 </div>

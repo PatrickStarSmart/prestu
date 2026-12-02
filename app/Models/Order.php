@@ -18,7 +18,7 @@ class Order extends Model
 
     protected $fillable = [
         'order_number', 'access_token', 'product_id', 'product_name', 'buyer_name', 'buyer_email',
-        'amount', 'status', 'payment_method', 'snap_token', 'paid_at', 'download_expires_at',
+        'locale', 'amount', 'status', 'payment_method', 'snap_token', 'paid_at', 'download_expires_at',
         'download_count',
     ];
 
@@ -44,6 +44,7 @@ class Order extends Model
             'product_name' => $product->name,
             'buyer_name'   => $name,
             'buyer_email'  => $email,
+            'locale'       => app()->getLocale(),
             'amount'       => $product->price,
             'status'       => self::PENDING,
         ]);
@@ -126,5 +127,14 @@ class Order extends Model
         } catch (\Throwable $e) {
             report($e); // gagal kirim email tidak boleh membatalkan pesanan yang sudah lunas
         }
+    }
+    public function items()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }

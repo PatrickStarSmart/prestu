@@ -5,30 +5,33 @@ namespace Database\Seeders;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\Testimonial;
+use App\Services\PresetPackBuilder;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProductSeeder extends Seeder
 {
     public function run(): void
     {
-        // [name, category, description, count, price, featured, new, cover, before, after]
+        // [name, category, description, count, price, featured, new, cover, sample]
         $items = [
-            ['Warm Aesthetic Pack', 'Warm', 'Nuansa hangat keemasan untuk foto pantai, kafe, dan potret.', 15, 30000, true, false, 1018, 1015, 1016],
-            ['Moody Dark Pack', 'Moody', 'Tone gelap dan kontras kuat untuk foto jalanan dan arsitektur.', 10, 25000, false, true, 1011, 1012, 1013],
-            ['Bright & Clean Pack', 'Cerah', 'Foto tampak cerah, bersih, dan natural untuk feed produk dan food.', 12, 28000, true, false, 1024, 1025, 1026],
-            ['Vintage Film Pack', 'Vintage', 'Efek film analog dengan grain halus dan warna pudar yang nostalgik.', 8, 27000, false, false, 1039, 1040, 1041],
-            ['Golden Hour Pack', 'Warm', 'Maksimalkan cahaya senja agar kulit dan langit terlihat hidup.', 10, 32000, false, true, 1050, 1051, 1052],
-            ['Pastel Dream Pack', 'Cerah', 'Warna pastel lembut yang pas untuk konten estetik di Instagram.', 14, 29000, false, false, 1060, 1061, 1062],
+            ['Warm Aesthetic Pack', 'Warm', 'Nuansa hangat keemasan untuk foto pantai, kafe, dan potret.', 15, 30000, true, false, 1018, 1015],
+            ['Moody Dark Pack', 'Moody', 'Tone gelap dan kontras kuat untuk foto jalanan dan arsitektur.', 10, 25000, false, true, 1011, 1012],
+            ['Bright & Clean Pack', 'Cerah', 'Foto tampak cerah, bersih, dan natural untuk feed produk dan food.', 12, 28000, true, false, 1024, 1025],
+            ['Vintage Film Pack', 'Vintage', 'Efek film analog dengan grain halus dan warna pudar yang nostalgik.', 8, 27000, false, false, 1039, 1040],
+            ['Golden Hour Pack', 'Warm', 'Maksimalkan cahaya senja agar kulit dan langit terlihat hidup.', 10, 32000, false, true, 1050, 1051],
+            ['Pastel Dream Pack', 'Cerah', 'Warna pastel lembut yang pas untuk konten estetik di Instagram.', 14, 29000, false, false, 1060, 1061],
         ];
         $inactiveName = 'Preset Lama (nonaktif)';
+        $presetPackBuilder = app(PresetPackBuilder::class);
 
         $this->removeEmptySeedDuplicates([
             ...array_column($items, 0),
             $inactiveName,
         ]);
 
-        foreach ($items as [$name, $category, $description, $count, $price, $featured, $new, $coverId, $beforeId, $afterId]) {
+        foreach ($items as [$name, $category, $description, $count, $price, $featured, $new, $coverId, $sampleId]) {
             $product = Product::firstOrNew(['name' => $name]);
             $product->fill([
                 'category'       => $category,
@@ -36,19 +39,26 @@ class ProductSeeder extends Seeder
                 'price'          => $price,
                 'preset_count'   => $count,
                 'supported_apps' => 'Lightroom Mobile & Desktop',
-                'file_format'    => 'DNG, XMP',
-                'file_size'      => rand(8, 30) . ' MB',
                 'is_featured'    => $featured,
                 'is_new'         => $new,
                 'is_active'      => true,
             ]);
+
+            $presetPackPath = 'presets/' . Str::slug($name) . '.zip';
+            if (blank($product->download_url)
+                || $product->download_url === 'https://example.com/contoh-file-preset.zip'
+                || $product->download_url === $presetPackPath) {
+                $product->download_url = $presetPackBuilder->build($name, $count);
+                $product->file_format = 'XMP (ZIP)';
+                $product->file_size = number_format(Storage::disk('local')->size($presetPackPath) / 1024, 1) . ' KB';
+            }
 
             if (blank($product->image_url) || $this->isSeedImage($product->image_url)) {
                 $product->image_url = "https://picsum.photos/id/{$coverId}/800/600";
             }
 
             $product->save();
-            $this->replaceSeedGallery($product, $beforeId, $afterId);
+            $this->replaceSeedGallery($product, $sampleId);
         }
 
         $inactive = Product::firstOrNew(['name' => $inactiveName]);
@@ -96,7 +106,8 @@ class ProductSeeder extends Seeder
             foreach ($products->where('id', '!=', $canonical->id) as $duplicate) {
                 $generatedCover = blank($duplicate->image_url) || $this->isSeedImage($duplicate->image_url);
                 $generatedDownload = blank($duplicate->download_url)
-                    || $duplicate->download_url === 'https://example.com/contoh-file-preset.zip';
+                    || $duplicate->download_url === 'https://example.com/contoh-file-preset.zip'
+                    || $duplicate->download_url === 'presets/' . Str::slug($duplicate->name) . '.zip';
 
                 if ($duplicate->orders_count === 0
                     && $duplicate->images_count === 0
@@ -109,7 +120,7 @@ class ProductSeeder extends Seeder
         }
     }
 
-    private function replaceSeedGallery(Product $product, int $beforeId, int $afterId): void
+    private function replaceSeedGallery(Product $product, int $sampleId): void
     {
         $generatedImages = $product->images()
             ->where(function ($query) {
@@ -125,10 +136,11 @@ class ProductSeeder extends Seeder
         }
 
         if (! $product->images()->exists()) {
+            $sourceUrl = "https://picsum.photos/id/{$sampleId}/800/600";
             $product->images()->create([
-                'before_url' => "https://picsum.photos/id/{$beforeId}/800/600",
-                'after_url'  => "https://picsum.photos/id/{$afterId}/800/600",
-                'caption'    => 'Contoh hasil',
+                'before_url' => $sourceUrl,
+                'after_url'  => $sourceUrl,
+                'caption'    => 'Pratinjau efek preset',
                 'sort_order' => 1,
             ]);
         }
